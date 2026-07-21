@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>슈퍼스토리 어린왕자 결제 전략</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --midnight:#0E1730;
+  --midnight-2:#18244A;
+  --star:#F0B429;
+  --ink:#1D2433;
+  --muted:#5B647A;
+  --line:#E3E7F0;
+  --paper:#FAFBFE;
+  --card:#FFFFFF;
+  --teal:#0F6E56;
+  --teal-bg:#E7F5EF;
+  --coral:#993C1D;
+  --coral-bg:#FBEFE9;
+  --blue:#185FA5;
+  --blue-bg:#EAF2FB;
+  --gold-bg:#FCF3DC;
+  --gold-tx:#7A5306;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px}
+
+/* ── Hero ── */
+header{background:var(--midnight);color:#EAF0FF;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:2;padding-top:88px;padding-bottom:72px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.22em;color:#9FB0D8;font-weight:500}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--star)}
+h1{font-family:'Noto Serif KR',serif;font-weight:700;font-size:clamp(30px,4.6vw,44px);line-height:1.32;margin:18px 0 14px;color:#FFFFFF}
+h1 .gold{color:var(--star)}
+.lede{font-size:16.5px;color:#B9C6E4;max-width:640px}
+.meta{display:flex;gap:28px;margin-top:36px;font-size:13px;color:#8B9BC4;flex-wrap:wrap}
+.meta b{color:#DCE5F8;font-weight:500;display:block;font-size:13.5px;margin-top:2px}
+.sky{position:absolute;inset:0;z-index:1}
+
+/* ── Verdict band ── */
+.verdict{background:var(--midnight-2);color:#DCE5F8;border-top:1px solid rgba(240,180,41,.35)}
+.verdict .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding-top:0;padding-bottom:0}
+.verdict .cell{padding:22px 20px 24px;border-left:1px solid rgba(255,255,255,.08)}
+.verdict .cell:first-child{border-left:none;padding-left:0}
+.verdict .k{font-size:12px;letter-spacing:.14em;color:#8B9BC4;font-weight:500}
+.verdict .v{font-family:'Noto Serif KR',serif;font-size:19px;font-weight:600;color:#fff;margin-top:6px;line-height:1.4}
+.verdict .v em{font-style:normal;color:var(--star)}
+.verdict .d{font-size:12.5px;color:#9FB0D8;margin-top:4px}
+
+/* ── Sections ── */
+main{padding:64px 0 40px}
+section{margin-bottom:76px}
+.sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--midnight);padding-bottom:12px;margin-bottom:8px}
+.sec-num{font-family:'Noto Serif KR',serif;font-size:15px;font-weight:600;color:var(--star);background:var(--midnight);padding:3px 11px;border-radius:3px;letter-spacing:.06em;flex-shrink:0}
+h2{font-family:'Noto Serif KR',serif;font-size:25px;font-weight:700;letter-spacing:-.01em}
+.sec-sub{font-size:14px;color:var(--muted);margin-bottom:26px}
+h3{font-size:17px;font-weight:700;margin:34px 0 12px;display:flex;align-items:center;gap:9px}
+h3::before{content:"✶";color:var(--star);font-size:14px}
+p{margin-bottom:14px}
+p.note{font-size:13.5px;color:var(--muted);background:#F2F4FA;border-left:3px solid #C6CEE2;padding:10px 16px;border-radius:0 6px 6px 0;margin-top:14px}
+
+/* ── Tables ── */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0 8px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.tbl caption{caption-side:top;text-align:left;font-size:13px;font-weight:700;color:var(--midnight);padding:0 0 8px;letter-spacing:.02em}
+.tbl th{background:var(--midnight);color:#EAF0FF;font-weight:500;text-align:left;padding:10px 14px;font-size:13px;letter-spacing:.02em;white-space:nowrap}
+.tbl td{padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tr:nth-child(even) td{background:#F7F9FD}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.tbl .hl td{background:var(--gold-bg)!important}
+.tbl .sum td{background:#EDF0F8!important;font-weight:700;border-top:2px solid var(--midnight)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.03em;white-space:nowrap}
+.pill.psp{background:var(--blue-bg);color:var(--blue)}
+.pill.mor{background:var(--teal-bg);color:var(--teal)}
+.pill.agg{background:var(--coral-bg);color:var(--coral)}
+.pill.kr{background:#EFEAFB;color:#534AB7}
+.pill.warn{background:#FCEBEB;color:#A32D2D}
+.pill.gold{background:var(--gold-bg);color:var(--gold-tx)}
+.bar{display:inline-block;height:8px;background:var(--star);border-radius:4px;vertical-align:middle;margin-right:8px}
+.bar.ghost{background:#D8DEEC}
+
+/* ── Cards ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+.card .ct{font-weight:700;font-size:15.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card .ct .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.card p{font-size:14px;color:#3C4356;margin-bottom:0}
+.card.tealline{border-top:3px solid var(--teal)}
+.card.coralline{border-top:3px solid var(--coral)}
+
+/* ── Phase timeline ── */
+.phase{display:grid;grid-template-columns:110px 1fr;gap:0;margin:8px 0}
+.phase .ph-l{position:relative;padding-right:26px}
+.phase .ph-l::after{content:"";position:absolute;right:0;top:6px;bottom:-26px;width:2px;background:var(--line)}
+.phase:last-of-type .ph-l::after{bottom:6px}
+.phase .ph-badge{font-family:'Noto Serif KR',serif;font-weight:700;font-size:14px;color:var(--midnight);background:var(--gold-bg);border:1.5px solid var(--star);border-radius:6px;text-align:center;padding:5px 0}
+.phase .ph-b{padding:2px 0 34px 26px}
+.phase .ph-t{font-weight:700;font-size:16px;margin-bottom:6px}
+.phase .ph-t small{font-weight:500;color:var(--muted);font-size:13px;margin-left:8px}
+.phase ul{margin:6px 0 0 2px;list-style:none}
+.phase li{font-size:14px;padding-left:20px;position:relative;margin-bottom:7px;color:#333A4D}
+.phase li::before{content:"—";position:absolute;left:0;color:var(--star);font-weight:700}
+
+/* ── Architecture diagram ── */
+.diagram{background:var(--midnight);border-radius:12px;padding:34px 28px 28px;margin:20px 0}
+.diagram svg{width:100%;height:auto;display:block}
+
+/* ── Risk ── */
+.risk{background:#FFF9EC;border:1px solid #F0D9A0;border-radius:10px;padding:20px 24px;margin-top:20px}
+.risk .rt{font-weight:700;color:#7A5306;margin-bottom:6px;font-size:14.5px}
+.risk p{font-size:13.5px;color:#5C4A1E;margin:0}
+
+/* ── Footer ── */
+footer{background:var(--midnight);color:#8B9BC4;font-size:12.5px;margin-top:40px}
+footer .wrap{padding:30px 28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer b{color:#DCE5F8;font-weight:500}
+
+@media (max-width:760px){
+  .verdict .wrap{grid-template-columns:1fr 1fr}
+  .verdict .cell{padding-left:0;border-left:none}
+  .grid2{grid-template-columns:1fr}
+  .phase{grid-template-columns:86px 1fr}
+  .tbl{display:block;overflow-x:auto;white-space:nowrap}
+}
+@media print{
+  header .sky{display:none}
+  section{page-break-inside:avoid}
+}
+.part{background:var(--midnight);color:#fff;border-radius:10px;padding:26px 30px;margin:0 0 44px;display:flex;align-items:baseline;gap:18px}
+.part .pn{font-family:'Noto Serif KR',serif;font-size:15px;color:var(--star);letter-spacing:.18em;font-weight:600;flex-shrink:0}
+.part .pt{font-family:'Noto Serif KR',serif;font-size:23px;font-weight:700}
+.part .pd{font-size:13px;color:#9FB0D8;margin-left:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="sky" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 420" aria-hidden="true">
+    <circle cx="120" cy="70" r="1.4" fill="#8FA3D6"/><circle cx="310" cy="140" r="1" fill="#6C7FB0"/>
+    <circle cx="520" cy="55" r="1.6" fill="#AAB9E4"/><circle cx="700" cy="120" r="1.1" fill="#7C8FC0"/>
+    <circle cx="905" cy="60" r="1.5" fill="#9FB0D8"/><circle cx="1080" cy="150" r="1.2" fill="#7C8FC0"/>
+    <circle cx="990" cy="300" r="1.3" fill="#8FA3D6"/><circle cx="1140" cy="240" r="1" fill="#6C7FB0"/>
+    <circle cx="840" cy="210" r="1.1" fill="#8FA3D6"/><circle cx="600" cy="330" r="1" fill="#5F72A3"/>
+    <g stroke="#3A4A7A" stroke-width="0.8" fill="none" opacity="0.8">
+      <path d="M905 60 L990 300 L1140 240 L1080 150 Z"/>
+    </g>
+    <circle cx="905" cy="60" r="3" fill="#F0B429"/><circle cx="990" cy="300" r="2.4" fill="#F0B429" opacity=".8"/>
+    <circle cx="1140" cy="240" r="2" fill="#E8C670" opacity=".7"/><circle cx="1080" cy="150" r="2.2" fill="#E8C670" opacity=".75"/>
+  </svg>
+  <div class="wrap">
+    <span class="eyebrow">SUPERSTORY · STORY TECH DIVISION · INTERNAL</span>
+    <h1>슈퍼스토리 어린왕자 결제 전략<br><span class="gold">1부 기본 전략 · 2부 단계 전략</span></h1>
+    <p class="lede">1부는 결제 채널의 근거(Why)를, 2부는 시기별 실행(What &amp; When)을 담는다. 2026년은 디지털 콘텐츠만, 2027년부터 굿즈로 확대하는 것을 전제로 한다.</p>
+    <div class="meta">
+      <span>작성일<b>2026. 7. 21</b></span>
+      <span>분석 기반<b>뉴플레이·스테이지업 수수료표 실측 + 웹 리서치</b></span>
+      <span>분모 기준<b>전 세계 194개국 (UN 기준 실무 조정)</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="verdict">
+  <div class="wrap">
+    <div class="cell"><div class="k">완성형 (1부)</div><div class="v"><em>4채널</em> 하이브리드</div><div class="d">2027 목표 아키텍처 — 지향점</div></div>
+    <div class="cell"><div class="k">2026 시작 (2부)</div><div class="v"><em>2채널</em> 디지털 온리</div><div class="d">국내 PG + Paddle로 194개국</div></div>
+    <div class="cell"><div class="k">빅 스위치</div><div class="v">2027 굿즈 +<br>Stripe 이관</div><div class="d">트리거: 월매출 $100~200k</div></div>
+    <div class="cell"><div class="k">수수료 방어선</div><div class="v">크레딧(별)<br>지갑 모델</div><div class="d">소액 다건 → 번들 충전으로 전환</div></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<div class="part"><span class="pn">제 1 부</span><span class="pt">기본 전략 — Why</span><span class="pd">기준 분석 · 고정 문서 (분기 1회 점검)</span></div>
+
+<!-- ══════════ 1. 대전제 ══════════ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>설계 대전제 — 왜 단일 PG로는 안 되는가</h2></div>
+  <p class="sec-sub">결제 채널을 고르기 전에, 어린 왕자 프로젝트의 상품 구조가 강제하는 두 가지 제약을 먼저 확정한다.</p>
+
+  <div class="grid2">
+    <div class="card tealline">
+      <div class="ct"><span class="dot" style="background:var(--teal)"></span>디지털과 굿즈는 반드시 분리</div>
+      <p>디지털 콘텐츠(음성 레이어·문장 해금)는 EU·영국 등에서 <b>첫 판매 1건부터</b> 현지 VAT 신고 의무가 생기는 디지털 서비스 과세 대상이다. MoR의 효용이 극대화되는 영역. 반면 굿즈(실물)는 Paddle·Lemon Squeezy 등 주요 MoR이 <b>취급 자체를 하지 않는</b> 카테고리로, PSP + 물류·관세(DDP) 설계가 필수다. 한 결제창에 합치면 안 된다.</p>
+    </div>
+    <div class="card coralline">
+      <div class="ct"><span class="dot" style="background:var(--coral)"></span>소액 다건 BM → 크레딧 지갑 필수</div>
+      <p>4축 확장(Celebrity / Sentence / Language / Layer) 구조상 건당 결제액이 작다. MoR의 정액 수수료 $0.50는 $3 결제에서 <b>실효 21%</b>가 된다. 선불 크레딧(별) 번들 판매로 객단가를 올리는 지갑 모델이 수수료 방어의 핵심이며, "별자리 도서관" UX와도 자연스럽게 결합된다. PWA 웹결제 자체가 이미 앱스토어 30%를 회피하는 구조다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 2. 보유 PG 실측 ══════════ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>보유 PG 커버리지 실측 — 뉴플레이 · 스테이지업</h2></div>
+  <p class="sec-sub">사내 수수료표 2종(엑셀)을 파싱해 국가 단위로 집계한 결과. 분모는 UN 기준 실무 조정 194개국.</p>
+
+  <h3>뉴플레이 결제수단 (2026. 7 기준) — 총 64 / 194개국 <span style="font-size:.8em;color:var(--muted);font-weight:500">(EU OSS 통합 포함 실커버리지)</span></h3>
+  <table class="tbl">
+    <thead><tr><th>지역</th><th>지원 / 전체</th><th style="width:34%">커버리지</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>아시아·태평양</td><td class="num">18 / 45</td><td><span class="bar" style="width:40%"></span>40%</td><td>한·일·중·동남아 + 호주·뉴질랜드</td></tr>
+      <tr><td>아프리카</td><td class="num">7 / 54</td><td><span class="bar" style="width:13%"></span>13%</td><td>이집트·나이지리아·케냐·가나 등 동아프리카 모바일머니</td></tr>
+      <tr><td>중남미</td><td class="num">5 / 33</td><td><span class="bar" style="width:15%"></span>15%</td><td>브라질·멕시코·칠레·콜롬비아·페루</td></tr>
+      <tr><td>유럽</td><td class="num">29 / 45</td><td><span class="bar" style="width:64%"></span>64%</td><td>EU 27개국은 OSS 통합 1건으로 커버 (영국·튀르키예 포함, 계약 단위로는 3건)</td></tr>
+      <tr><td>중동</td><td class="num">3 / 15</td><td><span class="bar" style="width:20%"></span>20%</td><td>사우디·UAE·이라크</td></tr>
+      <tr><td>북미</td><td class="num">2 / 2</td><td><span class="bar" style="width:100%"></span>100%</td><td>미국·캐나다</td></tr>
+      <tr class="sum"><td>합계</td><td class="num">64 / 194</td><td>33% <span style="font-weight:400;color:var(--muted)">(계약 단위로는 38건)</span></td><td>PSP 라우팅: 토스 / 페이레터 / Stripe / Razer</td></tr>
+    </tbody>
+  </table>
+  <p class="note">데이터 이슈 — 시트3(NewPlay_수수료표)은 모든 행의 지역 라벨이 "AFRICA"로 잘못 채워져 있어 지역별 집계 시 사용 금지. 국가 목록 자체는 38개국으로 동일.</p>
+
+  <h3>스테이지업 해외 결제수단 — 총 61 / 194개국</h3>
+  <table class="tbl">
+    <thead><tr><th>지역</th><th>지원 / 전체</th><th style="width:34%">커버리지</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>유럽</td><td class="num">22 / 45</td><td><span class="bar" style="width:49%"></span>49%</td><td>개별국 커버 + Eurozone 통합 항목 별도</td></tr>
+      <tr><td>아시아·태평양</td><td class="num">16 / 45</td><td><span class="bar" style="width:36%"></span>36%</td><td>한국·중국 직접 커버 없음 (Global USD Chinese 우회)</td></tr>
+      <tr><td>중남미</td><td class="num">14 / 33</td><td><span class="bar" style="width:42%"></span>42%</td><td>아르헨티나·에콰도르·우루과이 등 롱테일까지</td></tr>
+      <tr><td>중동</td><td class="num">7 / 15</td><td><span class="bar" style="width:47%"></span>47%</td><td>걸프 6국 + 이스라엘</td></tr>
+      <tr><td>북미</td><td class="num">2 / 2</td><td><span class="bar" style="width:100%"></span>100%</td><td>미국·캐나다</td></tr>
+      <tr class="hl"><td>아프리카</td><td class="num">0 / 54</td><td><span class="bar ghost" style="width:100%"></span>0%</td><td><span class="pill warn">공백</span> 전무</td></tr>
+      <tr class="sum"><td>합계</td><td class="num">61 / 194</td><td>31%</td><td>USA/United States 중복 1건 정리 후 기준</td></tr>
+    </tbody>
+  </table>
+
+  <h3>양사 상호 보완 관계</h3>
+  <p>두 PG는 커버리지 방향이 정반대다. 뉴플레이는 아프리카 7개국·아시아를 커버하지만 유럽 개별국과 걸프가 얇고, 스테이지업은 유럽 22개국·중남미 14개국·걸프 7개국을 커버하지만 아프리카가 전무하다. 두 파일을 합치면 중복 제거 후 약 <b>80개국</b> 커버리지가 확보된다.</p>
+</section>
+
+<!-- ══════════ 3. 시장 조사 ══════════ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>시장 조사 — 엑솔라 및 가성비 PG 통합표</h2></div>
+  <p class="sec-sub">2026년 7월 웹 리서치 기준. 글로벌 PSP·MoR의 수수료는 공표가이며 볼륨 협상에 따라 하향 여지가 있다.</p>
+
+  <h3>엑솔라 (Xsolla) — 게임 특화 MoR, 200+ / 194개국</h3>
+  <table class="tbl">
+    <thead><tr><th>지역</th><th>커버리지</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>아시아·태평양 / 유럽 / 중남미 / 아프리카 / 북미</td><td class="num">사실상 전체</td><td>ISO 3166 기준 전 국가 리스트, 1,000+ 결제수단, 20+ 언어</td></tr>
+      <tr><td>중동</td><td class="num">14~15 / 15</td><td>이란 등 OFAC 제재국만 약관상 제외</td></tr>
+      <tr><td colspan="3" style="font-size:13px;color:var(--muted)">최근 확장: 일본 Amazon Pay, 이라크 Zain Cash, 사우디·UAE Tamara(BNPL), 탄자니아 M-Pesa, 유럽 12개국 Aircash (2026.3) / 포르투갈 MB Way, 대만 JKOPay, 일본 Paidy, 우루과이 Mercado Pago (2025.11)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>가성비 PG 통합표 — 구조 × 수수료 × 글로벌 커버리지</h3>
+  <table class="tbl">
+    <thead><tr><th>업체</th><th>구조</th><th>수수료</th><th>글로벌 커버리지</th><th>강점 / 공백</th></tr></thead>
+    <tbody>
+      <tr><td><b>Stripe</b></td><td><span class="pill psp">PSP</span></td><td class="num">2.9% + $0.30<br><small>해외 실효 ~5.9%</small></td><td class="num">~195개국 (카드)<br>135+ 통화</td><td>선진국 최강 · 신흥국 로컬수단 얇음</td></tr>
+      <tr><td><b>Adyen</b></td><td><span class="pill psp">PSP · IC++</span></td><td class="num">인터체인지++<br><small>볼륨 크면 최저가</small></td><td class="num">200+개 시장<br>어콰이어링 40+개국</td><td>로컬 어콰이어링으로 승인율 5~15%p 개선 · 최소 볼륨 요건</td></tr>
+      <tr><td><b>Checkout.com</b></td><td><span class="pill psp">PSP · IC++</span></td><td class="num">협의형</td><td class="num">150+ 통화<br>인컨트리 어콰이어링</td><td>MENA·유럽 강함 · 협상 필수</td></tr>
+      <tr><td><b>Paddle</b></td><td><span class="pill mor">MoR</span></td><td class="num">5% + $0.50<br><small>+환전 2~3%</small></td><td class="num">200+개 시장<br>세금 대행 200+개국</td><td>카카오페이 등 韓 로컬 지원 · 실효 7~8%</td></tr>
+      <tr><td><b>Lemon Squeezy</b></td><td><span class="pill mor">MoR</span></td><td class="num">5% + $0.50<br><small>+해외 1.5%</small></td><td class="num">글로벌 (Stripe 레일)</td><td>인디 규모 최적 · B2B ARR $0.5~1M이 실질 상한</td></tr>
+      <tr class="hl"><td><b>Polar</b></td><td><span class="pill mor">MoR</span></td><td class="num">4% + $0.40</td><td class="num">글로벌 (Stripe 레일)</td><td><span class="pill gold">최저가 MoR</span> 업력 짧음</td></tr>
+      <tr><td><b>FastSpring</b></td><td><span class="pill mor">MoR</span></td><td class="num">협의형 5~8%</td><td class="num">200+개국 수준</td><td>B2B·구매주문서 강함</td></tr>
+      <tr><td><b>Xsolla</b></td><td><span class="pill mor">MoR · 게임</span></td><td class="num">~5% 협의</td><td class="num">200+개국<br>1,000+ 결제수단</td><td>게임 BM 특화 · 제재국만 제외</td></tr>
+      <tr><td><b>dLocal</b></td><td><span class="pill agg">신흥국 AGG</span></td><td class="num">협의형<br><small>국가별 상이</small></td><td class="num">신흥국 40~60+개국<br>1,000+ 로컬 수단</td><td>중남미·아프리카·동남아 전용 · 선진국 없음</td></tr>
+      <tr><td><b>국내 PG</b><br><small>토스·이니시스·나이스 등</small></td><td><span class="pill kr">국내 PG</span></td><td class="num">국내카드 2.9~3.4%<br>해외카드 3.8% (나이스)<br><small>우대 시 0.5~1.5%</small></td><td class="num">카드 기준 글로벌<br>로컬 수단은 한국만</td><td>원화 정산 · 해외 로컬수단 전무</td></tr>
+    </tbody>
+  </table>
+
+  <h3>전체 옵션 포지셔닝 요약</h3>
+  <table class="tbl">
+    <thead><tr><th>옵션</th><th>커버리지</th><th>수수료 레벨</th><th>포지션</th></tr></thead>
+    <tbody>
+      <tr><td>뉴플레이 (기존 라우팅)</td><td class="num">64개국 (EU OSS 포함)</td><td class="num">라우팅 최저가 자동선택</td><td>핵심 시장 직계약 축</td></tr>
+      <tr><td>스테이지업</td><td class="num">61개국</td><td class="num">국가별 3.5~10%+</td><td>유럽·중남미 보강</td></tr>
+      <tr><td>Stripe / Adyen</td><td class="num">~195 / 200+</td><td class="num">3~6%</td><td>글로벌 카드 기본축</td></tr>
+      <tr><td>Polar / Paddle</td><td class="num">200+</td><td class="num">4~8% (세금 포함)</td><td>세금 아웃소싱</td></tr>
+      <tr><td>dLocal</td><td class="num">신흥국 40~60</td><td class="num">협의</td><td>아프리카·중남미 로컬수단</td></tr>
+      <tr><td>Xsolla</td><td class="num">200+</td><td class="num">~5%</td><td>게임 특화 풀패키지</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════ 4. 지역별 판정 ══════════ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>지역별 판정 — PSP vs MoR 유불리</h2></div>
+  <p class="sec-sub">어린 왕자 디지털 콘텐츠 기준. 굿즈는 전 지역 PSP 고정이다.</p>
+  <table class="tbl">
+    <thead><tr><th>지역</th><th>권장</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td><b>한국</b></td><td><span class="pill kr">국내 PG</span></td><td>수수료 최저(우대 시 1%대), 원화 정산. MoR을 쓸 이유가 없음</td></tr>
+      <tr><td><b>미국 · 캐나다</b></td><td><span class="pill psp">PSP (Stripe)</span></td><td>주별 넥서스 임계치($100k/주) 도달 전까지 세금 부담 거의 없음. 디지털 과세 주도 제한적</td></tr>
+      <tr class="hl"><td><b>EU · 영국</b></td><td><span class="pill mor">MoR 강력 우위</span></td><td>첫 판매부터 VAT 의무 + 27개국 신고. 초기 볼륨에서 OSS 직접 등록은 배보다 배꼽</td></tr>
+      <tr><td><b>일본 · 호주 · NZ</b></td><td><span class="pill psp">초기 PSP</span> → 임계치 초과 시 전환</td><td>일본 1천만 엔, 호주 A$75k 등 등록 임계치 존재 — 초기엔 PSP로 무방</td></tr>
+      <tr><td><b>중국 (본토)</b></td><td><span class="pill" style="background:#EDEFF5;color:#5B647A">별도 트랙</span></td><td>결제·유통 생태계가 완전히 달라 본 문서 범위에서 제외 — 시장 진출 분석과 함께 <b>별첨으로 추후 추가</b> 예정</td></tr><tr><td><b>동남아</b><br><small>인니·태국·필리핀·베트남</small></td><td><span class="pill psp">PSP</span> + <span class="pill agg">로컬 라우팅</span></td><td>K-팝 팬덤 핵심권이나 카드 보급률 낮음 — 월렛·편의점 결제가 승부처. 보유한 페이레터/Razer 라우팅 자산 재활용</td></tr>
+      <tr><td><b>중남미</b><br><small>브라질·멕시코</small></td><td><span class="pill agg">dLocal</span> 또는 <span class="pill mor">MoR</span></td><td>PIX/OXXO 없이는 전환율 반토막 + 디지털세 원천징수 복잡</td></tr>
+      <tr><td><b>중동 (걸프)</b></td><td><span class="pill psp">PSP</span></td><td>카드 중심 시장 — Stripe/Checkout.com으로 충분</td></tr>
+      <tr><td><b>아프리카</b></td><td>Phase 3 이후</td><td>초기 볼륨 대비 운영 비용 과다. 진입 시 뉴플레이 라우팅(케냐·가나 등 7개국) 재활용</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════ 5. 아키텍처 ══════════ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>완성형 아키텍처 — 4채널 하이브리드 <span style="font-size:.6em;color:var(--muted);font-weight:500">(2027 목표)</span></h2></div>
+  <p class="sec-sub">이 그림은 굿즈까지 확대된 <b>2027년 완성형(지향점)</b>이다. 처음부터 4채널을 모두 구축하는 것이 아니며, 시작 구성과 도달 경로는 2부에서 정의한다.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 840 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="어린 왕자 결제 아키텍처 다이어그램">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#7C8FC0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+      <rect x="260" y="20" width="320" height="62" rx="10" fill="#22315C" stroke="#F0B429" stroke-width="1.2"/>
+      <text x="420" y="47" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="700" font-family="'Noto Sans KR',sans-serif">어린 왕자 PWA 웹샵</text>
+      <text x="420" y="68" text-anchor="middle" fill="#9FB0D8" font-size="12.5" font-family="'Noto Sans KR',sans-serif">단일 체크아웃 · 뒤에서 분기</text>
+
+      <rect x="110" y="140" width="280" height="58" rx="9" fill="#123B32" stroke="#2FA98A" stroke-width="1"/>
+      <text x="250" y="165" text-anchor="middle" fill="#B4EAD9" font-size="15" font-weight="700" font-family="'Noto Sans KR',sans-serif">디지털 콘텐츠</text>
+      <text x="250" y="185" text-anchor="middle" fill="#7CC7B0" font-size="12" font-family="'Noto Sans KR',sans-serif">보이스 · 레이어 · 크레딧(별)</text>
+
+      <rect x="450" y="140" width="280" height="58" rx="9" fill="#46231A" stroke="#D8764C" stroke-width="1"/>
+      <text x="590" y="165" text-anchor="middle" fill="#F6CDB9" font-size="15" font-weight="700" font-family="'Noto Sans KR',sans-serif">굿즈 (실물)</text>
+      <text x="590" y="185" text-anchor="middle" fill="#E09B77" font-size="12" font-family="'Noto Sans KR',sans-serif">MoR 불가 · PSP 전용 · DDP 설계</text>
+
+      <line x1="360" y1="82" x2="280" y2="136" stroke="#7C8FC0" stroke-width="1.3" marker-end="url(#ar)"/>
+      <line x1="480" y1="82" x2="560" y2="136" stroke="#7C8FC0" stroke-width="1.3" marker-end="url(#ar)"/>
+
+      <g font-family="'Noto Sans KR',sans-serif">
+        <rect x="40" y="270" width="180" height="62" rx="9" fill="#2B2350" stroke="#7F77DD" stroke-width="1"/>
+        <text x="130" y="296" text-anchor="middle" fill="#D9D5F8" font-size="14.5" font-weight="700">① 국내 PG</text>
+        <text x="130" y="316" text-anchor="middle" fill="#AFA9EC" font-size="11.5">한국 · 우대 1%대 · 원화</text>
+
+        <rect x="240" y="270" width="180" height="62" rx="9" fill="#123B32" stroke="#2FA98A" stroke-width="1"/>
+        <text x="330" y="296" text-anchor="middle" fill="#B4EAD9" font-size="14.5" font-weight="700">② MoR</text>
+        <text x="330" y="316" text-anchor="middle" fill="#7CC7B0" font-size="11.5">EU·영국 디지털 · 세금 대행</text>
+
+        <rect x="440" y="270" width="180" height="62" rx="9" fill="#173252" stroke="#4A90D9" stroke-width="1"/>
+        <text x="530" y="296" text-anchor="middle" fill="#C4DEF7" font-size="14.5" font-weight="700">③ Stripe</text>
+        <text x="530" y="316" text-anchor="middle" fill="#85B7EB" font-size="11.5">미주·일본·중동 + 굿즈 전체</text>
+
+        <rect x="640" y="270" width="180" height="62" rx="9" fill="#46231A" stroke="#D8764C" stroke-width="1"/>
+        <text x="730" y="296" text-anchor="middle" fill="#F6CDB9" font-size="14.5" font-weight="700">④ 로컬 수단</text>
+        <text x="730" y="316" text-anchor="middle" fill="#E09B77" font-size="11.5">동남아·중남미 팬덤권</text>
+      </g>
+
+      <line x1="190" y1="198" x2="140" y2="266" stroke="#7C8FC0" stroke-width="1.2" marker-end="url(#ar)"/>
+      <line x1="280" y1="198" x2="320" y2="266" stroke="#7C8FC0" stroke-width="1.2" marker-end="url(#ar)"/>
+      <line x1="560" y1="198" x2="535" y2="266" stroke="#7C8FC0" stroke-width="1.2" marker-end="url(#ar)"/>
+      <line x1="650" y1="198" x2="715" y2="266" stroke="#7C8FC0" stroke-width="1.2" marker-end="url(#ar)"/>
+
+      <rect x="240" y="392" width="380" height="56" rx="9" fill="#3A3110" stroke="#F0B429" stroke-width="1.2"/>
+      <text x="430" y="416" text-anchor="middle" fill="#FBE6AE" font-size="14.5" font-weight="700" font-family="'Noto Sans KR',sans-serif">✶ 선불 크레딧(별) 지갑</text>
+      <text x="430" y="436" text-anchor="middle" fill="#D9B858" font-size="11.5" font-family="'Noto Sans KR',sans-serif">$10~30 번들 충전 → 소액결제 정액 수수료 방어</text>
+      <line x1="330" y1="332" x2="365" y2="388" stroke="#7C8FC0" stroke-width="1.2" marker-end="url(#ar)"/>
+      <line x1="530" y1="332" x2="495" y2="388" stroke="#7C8FC0" stroke-width="1.2" marker-end="url(#ar)"/>
+    </svg>
+  </div>
+</section>
+
+<div class="part"><span class="pn">제 2 부</span><span class="pt">단계 전략 — What &amp; When</span><span class="pd">실행 문서 · 갱신은 이 부에서만</span></div>
+
+<!-- ══════════ 6. 2026 ══════════ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>2026 — 디지털 온리, 초경량 2채널</h2></div>
+  <p class="sec-sub">올해는 디지털 콘텐츠만 판매한다. 굿즈가 없으면 Stripe를 당장 계약할 이유가 없어, 완성형 4채널 중 2채널만으로 시작한다.</p>
+  <div class="grid2">
+    <div class="card tealline">
+      <div class="ct"><span class="dot" style="background:var(--teal)"></span>① 한국 — 국내 PG</div>
+      <p>우대수수료 적용 시 1%대, 원화 정산. 완성형과 동일 — 변동 없음.</p>
+    </div>
+    <div class="card tealline">
+      <div class="ct"><span class="dot" style="background:var(--teal)"></span>② 글로벌 전역 — MoR 1개 (Paddle)</div>
+      <p>디지털만 팔면 MoR이 못 받는 지역이 사실상 없다. EU뿐 아니라 미주·일본·호주까지 전부 MoR로 수용 — <b>계약 2건으로 194개국 커버 + 세금 신고 제로 + 차지백 책임 이전</b>. 소프트 런칭(11/30~12/11)을 앞두고 연동·컴플라이언스 작업량 최소화 가치가 수수료 차이보다 크다.</p>
+    </div>
+  </div>
+  <h3>MoR 선택 기준의 변화 — Polar가 아니라 Paddle인 이유</h3>
+  <p>완성형에서 MoR은 "EU 전담"이라 최저가(Polar 4%)가 매력적이었지만, 2026년엔 글로벌 전체를 한 MoR에 태우므로 <b>로컬 결제수단 폭과 안정성이 우선</b>이다. 카카오페이 등 로컬 수단을 지원하고 업력이 검증된 Paddle(5%+$0.50)이 우세하다. 미국·일본처럼 세금 부담이 낮은 지역까지 MoR 프리미엄을 내는 셈이지만, 런칭 해 볼륨에서 절대액은 작고(월 $10k 기준 Stripe 대비 약 $500) 운영 단순화가 그 값을 한다. 크레딧(별) 지갑으로 정액 수수료를 희석하는 원칙은 그대로 유지한다.</p>
+  <p class="note">2026 Q4 선행 과제 — 굿즈는 결제보다 세무·물류가 먼저다. EU IOSS(€150 이하 수입 원스톱), 미국 주별 판매세, 관세(DDP)·3PL 준비를 Q4부터 시작하고, 올해 쌓이는 국가별 디지털 매출 데이터로 내년 굿즈 판매국을 선정한다.</p>
+</section>
+
+<!-- ══════════ 7. 2027 ══════════ -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>2027 — 굿즈 확대와 "빅 스위치"</h2></div>
+  <p class="sec-sub">굿즈 도입 시점과 디지털 매출 손익분기(월 $100~200k)가 비슷하게 도래할 가능성이 높다. Stripe 도입을 한 번의 전환으로 묶는다.</p>
+  <div class="grid2">
+    <div class="card coralline">
+      <div class="ct"><span class="dot" style="background:var(--coral)"></span>빅 스위치 — 한 프로젝트로 묶는 3가지</div>
+      <p>① 굿즈 결제 개통(Stripe 신설) ② 디지털을 MoR→Stripe+Stripe Tax로 이관(수수료 약 2%p 절감) ③ EU OSS·영국 VAT 직접 등록. 2027 상반기 한 프로젝트로 처리하면 결제 전환을 두 번 하지 않는다. 단 매출이 임계 미달이면 ②③은 미루고 ①만 먼저 — 굿즈는 MoR 불가라 Stripe가 어차피 필수다.</p>
+    </div>
+    <div class="card coralline">
+      <div class="ct"><span class="dot" style="background:var(--coral)"></span>2027 하반기 — 완성형 도달</div>
+      <p>동남아·중남미 팬덤권 로컬 결제수단(페이레터/Razer/dLocal) 개통으로 ④채널을 열어 완성형 4채널에 도달한다. 카드 볼륨이 충분하면 Adyen IC++ 전환으로 승인율·원가를 동시 개선한다. 굿즈 판매국은 2026년 디지털 실측 데이터 상위국부터 확대한다.</p>
+    </div>
+  </div>
+
+  <h3>타임라인 요약</h3>
+  <table class="tbl">
+    <thead><tr><th>시기</th><th>채널</th><th>액션</th></tr></thead>
+    <tbody>
+      <tr><td class="num"><b>2026 H2</b> (런칭)</td><td>국내 PG + Paddle</td><td>2계약으로 글로벌 디지털 개시, 크레딧(별) 지갑 가동</td></tr>
+      <tr><td class="num"><b>2026 Q4</b></td><td>—</td><td>굿즈 세무·물류(IOSS/DDP/3PL) 선행 준비, 국가별 매출 데이터 축적</td></tr>
+      <tr class="hl"><td class="num"><b>2027 H1</b></td><td>+ Stripe</td><td><b>빅 스위치</b>: 굿즈 개통 + (임계 도달 시) 디지털 이관·EU 직접 등록</td></tr>
+      <tr><td class="num"><b>2027 H2</b></td><td>+ 로컬 수단</td><td>동남아·중남미 로컬 결제 개통 → <b>완성형 4채널 도달</b>, 볼륨 크면 Adyen 검토</td></tr>
+    </tbody>
+  </table>
+
+  <h3>전환 트리거</h3>
+  <table class="tbl">
+    <thead><tr><th>트리거</th><th>기준</th><th>액션</th></tr></thead>
+    <tbody>
+      <tr><td>디지털 이관</td><td class="num">월매출 $100~200k</td><td>MoR → Stripe+Stripe Tax, EU OSS·영국 VAT 직접 등록</td></tr>
+      <tr><td>굿즈 판매국 확대</td><td>디지털 매출 상위국 실측</td><td>한·미·일·EU 주요국 → 데이터 상위국 순차 추가</td></tr>
+      <tr><td>로컬 수단 개통</td><td>동남아·중남미 트래픽 확인</td><td>페이레터/Razer 이식, 중남미 dLocal 추가</td></tr>
+      <tr><td>Adyen 전환</td><td>카드 볼륨 대형화</td><td>IC++ 전환으로 승인율 5~15%p·원가 동시 개선</td></tr>
+    </tbody>
+  </table>
+
+  <div class="risk">
+    <div class="rt">리스크 노트 — 셀럽 보이스 상품의 차지백</div>
+    <p>초상권·퍼블리시티권이 걸린 고단가 콘텐츠는 차지백 리스크가 일반 콘텐츠보다 높을 수 있다. 2026년 글로벌 전역 MoR 운영은 차지백 책임까지 MoR에 넘기는 효과가 있어 이중으로 유리하다. IWC 파트너십 계약 기간은 20년(30년 아님) 기준으로 재무 모델링할 것.</p>
+  </div>
+</section>
+
+<!-- ══════════ 8. 결론 ══════════ -->
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2>결론</h2></div>
+  <p>1부의 4채널 하이브리드는 2027년 완성형 지향점이고, 실행은 2부의 경로를 따른다: <b>2026년 "국내 PG + Paddle" 2채널로 디지털 온리 런칭 → 2027년 굿즈 도입 시점에 Stripe 신설·디지털 이관·EU 직접 등록을 "빅 스위치" 한 번으로 묶어 전환 → 하반기 로컬 수단 개통으로 완성형 도달.</b> 계약 수·전환 횟수·일정 리스크 모두에서 최적 경로이며, 선불 크레딧(별) 지갑이 전 구간의 수수료 방어선이 된다. 올해의 국가별 디지털 매출 실측이 내년 굿즈 판매국 선정의 근거가 되는 것이 이 순서의 덤이다. 중국 시장은 결제·유통 생태계가 달라 별도 트랙으로 다루며, 진출 분석과 함께 별첨으로 추가한다.</p>
+</section>
+
+
+<div class="part" style="background:#646D7E"><span class="pn" style="color:#D9DEE8">부 록</span><span class="pt">결제 구조 용어 해설 — PSP / MoR 종류별 설명</span><span class="pd" style="color:#C3CAD7">본문 이해를 돕는 참고 자료</span></div>
+
+<!-- ══════════ A. 부록 ══════════ -->
+<section id="apx">
+  <div class="sec-head"><span class="sec-num">A</span><h2>결제 구조 4유형 상세</h2></div>
+  <p class="sec-sub">본문에 등장하는 네 가지 결제 계약 구조의 정의, 책임 범위, 대표 업체, 어린왕자 프로젝트에서의 용도를 정리한다.</p>
+
+  <h3>A-1. PSP (Payment Service Provider · 지급결제대행)</h3>
+  <p><b>정의</b> — 카드사·은행과 가맹점 사이에서 결제 <b>처리만</b> 대행하는 구조. 소비자에게 판매하는 법적 주체는 여전히 우리 회사(SuperStory)다. 돈은 소비자 → PSP → 우리 계좌로 흐르고, 영수증에도 우리 이름이 찍힌다.</p>
+  <p><b>책임 구조</b> — 각국 VAT/판매세 등록·신고·납부, 환불 정책, 차지백(부정결제 분쟁) 대응, 소비자 분쟁이 전부 판매자 몫이다. 결제 기능은 아웃소싱하지만 판매의 법적 책임은 아웃소싱되지 않는다는 것이 핵심.</p>
+  <p><b>수수료 구조 2종</b> — ① 정액제(blended): Stripe의 2.9%+$0.30처럼 원가 구성과 무관하게 단일 요율. 예측이 쉽지만 볼륨이 커져도 원가 절감분을 못 돌려받는다. ② 인터체인지++(IC++): Adyen·Checkout.com 방식으로 카드사 인터체인지 + 카드 네트워크 스킴피 + PSP 마크업을 분리 청구. 투명하고 볼륨이 크면 정액제보다 저렴하지만, 월 청구액이 카드 구성에 따라 변동한다.</p>
+  <p><b>대표 업체</b> — Stripe(글로벌 표준), Adyen(대형 볼륨·로컬 어콰이어링), Checkout.com(MENA·유럽) / <b>어린왕자 용도</b> — 2027 빅 스위치 이후의 카드 기본축, 그리고 굿즈(실물)의 유일한 선택지.</p>
+
+  <h3>A-2. MoR (Merchant of Record · 기록상 판매자)</h3>
+  <p><b>정의</b> — MoR 업체가 소비자에 대한 <b>법적 판매자</b>가 되는 재판매 구조. 소비자는 형식상 Paddle에게서 사고, 우리는 Paddle에 콘텐츠를 공급하는 관계가 된다. 영수증·인보이스에 MoR 이름이 찍힌다.</p>
+  <p><b>책임 구조</b> — 각국 VAT/GST/판매세의 등록·계산·신고·납부, 세금계산서 발행, 환불 처리, 차지백 대응까지 전부 MoR 책임. 우리는 각국 세무 당국과 접점이 없어진다. 이것이 "첫 판매부터 VAT 의무"인 EU권에서 MoR이 강력한 이유다.</p>
+  <p><b>수수료와 숨은 비용</b> — 표면 요율은 5% 내외 + 정액($0.40~0.50)이지만, 환전 수수료 2~3%, 해외결제 가산 1.5%, 페이아웃 수수료 등이 붙어 국제 판매 실효율은 7~8%까지 올라갈 수 있다. 계약 전 총비용(TCO) 기준으로 비교해야 한다.</p>
+  <p><b>한계</b> — 대부분 <b>실물 상품 취급 불가</b>(디지털 전용), 체크아웃 커스터마이징 제약, 정산 주기가 PSP보다 긴 편(월 1~2회), 브랜드 노출(영수증에 MoR명).</p>
+  <p><b>대표 업체</b> — Paddle·FastSpring(SaaS/소프트웨어), Lemon Squeezy·Polar(인디·소규모), Xsolla(게임 특화) / <b>어린왕자 용도</b> — 2026 디지털 온리 단계의 글로벌 전역 채널(Paddle).</p>
+
+  <h3>A-3. 국내 PG (한국형 지급결제대행)</h3>
+  <p><b>정의</b> — 한국 전자금융거래법상 PG업 등록 사업자로, 국내 카드사·계좌이체·간편결제를 중계한다. 구조적으로는 PSP지만 한국 규제·정산 관행에 맞춘 별도 생태계라 따로 분류한다. 정산은 원화, 세금계산서는 국내 기준.</p>
+  <p><b>특징</b> — 여신전문금융업법에 따라 영세·중소 가맹점 우대수수료(0.5~1.5%대)가 법으로 보장되어, 매출 규모가 작을수록 글로벌 PSP 대비 압도적으로 저렴하다. 초기 가입비·연 관리비가 존재하고, 해외카드는 별도 요율(3.8% 수준)이 적용된다.</p>
+  <p><b>대표 업체</b> — 토스페이먼츠(개발 편의성), KG이니시스(안정성·최다 가맹점), NHN KCP(해외카드 강점), 나이스페이먼츠(결제수단 폭) / <b>어린왕자 용도</b> — 한국 결제 전담(①채널). 전 단계에서 변동 없음.</p>
+
+  <h3>A-4. 로컬 결제 애그리게이터 (신흥국 AGG)</h3>
+  <p><b>정의</b> — 특정 지역의 로컬 결제수단(전자지갑·편의점 결제·모바일머니·계좌이체·선불 PIN)을 단일 API·단일 계약으로 묶어 제공하는 구조. 카드가 아닌 결제수단이 주류인 시장에서 카드 PSP를 대체·보완한다.</p>
+  <p><b>특징</b> — 수수료가 높다(수단에 따라 8~20%도 정상 범위). 이는 현금 수납망·통신사 과금 등 오프라인 인프라 비용이 포함되기 때문으로, "가성비"가 아니라 <b>커버리지와 전환율 확보</b>가 목적인 채널이다. 카드 보급률이 낮은 시장에서는 이 수단이 없으면 매출 자체가 발생하지 않는다.</p>
+  <p><b>대표 업체</b> — dLocal(중남미·아프리카·동남아 40~60개국), 페이레터(아시아 로컬·Alipay), Razer Gold(동남아 게이머·선불 PIN), 스테이지업류 / <b>어린왕자 용도</b> — 2027 하반기 팬덤 신흥국 개통(④채널).</p>
+
+  <h3>A-5. 한눈 비교</h3>
+  <table class="tbl">
+    <thead><tr><th>항목</th><th>PSP</th><th>MoR</th><th>국내 PG</th><th>로컬 AGG</th></tr></thead>
+    <tbody>
+      <tr><td><b>법적 판매자</b></td><td>우리</td><td>MoR 업체</td><td>우리</td><td>우리</td></tr>
+      <tr><td><b>세금 신고 책임</b></td><td>우리 (각국 등록 필요)</td><td>MoR (전면 대행)</td><td>우리 (국내 부가세)</td><td>우리 (일부 원천징수 대행)</td></tr>
+      <tr><td><b>차지백 책임</b></td><td>우리</td><td>MoR</td><td>우리</td><td>수단별 상이 (환불 불가 수단 존재)</td></tr>
+      <tr><td><b>실물(굿즈) 판매</b></td><td>가능</td><td>대부분 불가</td><td>가능</td><td>수단별 상이</td></tr>
+      <tr><td><b>수수료 레벨</b></td><td class="num">2.9~6% (IC++는 볼륨 시 ↓)</td><td class="num">표면 4~5% · 실효 7~8%</td><td class="num">0.5~3.4% (+해외카드 3.8%)</td><td class="num">3~20% (수단별)</td></tr>
+      <tr><td><b>대표 업체</b></td><td>Stripe · Adyen · Checkout.com</td><td>Paddle · Polar · Xsolla</td><td>토스 · 이니시스 · KCP · 나이스</td><td>dLocal · 페이레터 · Razer</td></tr>
+      <tr class="hl"><td><b>어린왕자 적용</b></td><td>2027 빅 스위치 + 굿즈 전체</td><td>2026 글로벌 디지털 (Paddle)</td><td>한국 전담 (전 단계)</td><td>2027 H2 팬덤 신흥국</td></tr>
+    </tbody>
+  </table>
+
+  <h3>A-6. 정액 수수료($0.30~0.50)의 의미 — 왜 크레딧 지갑이 방어선인가</h3>
+  <p>"5% + $0.50"에서 뒤의 <b>$0.50는 결제 1건마다 금액과 무관하게 붙는 고정 수수료</b>다. 승인 통신·부정거래 검사·정산 처리 같은 건당 원가가 금액과 무관하게 발생하기 때문에 생기는 구조로, Stripe의 $0.30, Polar의 $0.40도 같은 성격이다. 비율(5%)은 금액에 비례하지만 고정분은 $1 결제든 $100 결제든 동일하게 붙어, <b>결제액이 작을수록 실효 수수료율이 급등</b>한다.</p>
+  <table class="tbl">
+    <caption>Paddle (5% + $0.50) 기준 결제액별 실효 수수료율</caption>
+    <thead><tr><th>결제액</th><th>5% (비율)</th><th>+$0.50 (고정)</th><th>총 수수료</th><th>실효율</th></tr></thead>
+    <tbody>
+      <tr><td class="num">$1</td><td class="num">$0.05</td><td class="num">$0.50</td><td class="num">$0.55</td><td class="num"><b>55%</b></td></tr>
+      <tr><td class="num">$3</td><td class="num">$0.15</td><td class="num">$0.50</td><td class="num">$0.65</td><td class="num"><b>21.7%</b></td></tr>
+      <tr><td class="num">$10</td><td class="num">$0.50</td><td class="num">$0.50</td><td class="num">$1.00</td><td class="num">10%</td></tr>
+      <tr class="hl"><td class="num">$30</td><td class="num">$1.50</td><td class="num">$0.50</td><td class="num">$2.00</td><td class="num">6.7%</td></tr>
+      <tr><td class="num">$100</td><td class="num">$5.00</td><td class="num">$0.50</td><td class="num">$5.50</td><td class="num">5.5%</td></tr>
+    </tbody>
+  </table>
+  <p>어린왕자의 문장·레이어 단위 소액 상품($1~3)을 개별 결제시키면 55~22% 구간에서 고정 수수료에 계속 노출된다. <b>크레딧(별) 지갑은 실결제를 $10~30 번들 충전 한 번으로 묶어</b> 고정 수수료를 1회만 부담시키고 이후 소비는 지갑 차감(수수료 0)으로 처리한다 — 실효율을 55% 구간에서 6~10% 구간으로 끌어내리는 것이 본문 전체에서 지갑을 수수료 방어선이라 부르는 이유다.</p>
+  <p class="note">선택의 본질 — 네 유형은 우열이 아니라 "법적 판매자 지위와 세금·분쟁 책임을 누가 지는가 + 어느 결제수단 레일에 닿는가"의 차이다. 그래서 본 전략은 하나를 고르는 것이 아니라 상품(디지털/실물)·지역·시기별로 조합하는 하이브리드가 된다.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b>슈퍼스토리 어린왕자 결제 전략</b> · Story Tech Division</span>
+    <span>2026. 7. 21 · 내부 의사결정용 · 수수료는 공표가 기준이며 계약 협상에 따라 변동</span>
+  </div>
+</footer>
+
+</body>
+</html>
