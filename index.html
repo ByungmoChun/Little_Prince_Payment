@@ -134,6 +134,10 @@ footer b{color:#DCE5F8;font-weight:500}
 .part .pn{font-family:'Noto Serif KR',serif;font-size:15px;color:var(--star);letter-spacing:.18em;font-weight:600;flex-shrink:0}
 .part .pt{font-family:'Noto Serif KR',serif;font-size:23px;font-weight:700}
 .part .pd{font-size:13px;color:#9FB0D8;margin-left:auto}
+a.annex-link{color:var(--blue);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--star)}
+a.annex-link:hover{color:var(--midnight);background:var(--gold-bg)}
+.annex-band{background:var(--card);border:1.5px solid var(--star);border-radius:10px;padding:18px 24px;margin:26px 0 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.annex-band .ab-k{font-size:12px;letter-spacing:.16em;color:var(--gold-tx);font-weight:700;background:var(--gold-bg);padding:3px 10px;border-radius:3px;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -159,6 +163,7 @@ footer b{color:#DCE5F8;font-weight:500}
       <span>작성일<b>2026. 7. 21</b></span>
       <span>분석 기반<b>뉴플레이·스테이지업 수수료표 실측 + 웹 리서치</b></span>
       <span>분모 기준<b>전 세계 194개국 (UN 기준 실무 조정)</b></span>
+      <span>별첨<b><a href="littleprince_china_annex_v0_2.html" style="color:var(--star);text-decoration:none;border-bottom:1.5px solid var(--star)">중국 시장 진출 구조 진단 및 사업 모델 포트폴리오 ↗</a></b></span>
     </div>
   </div>
 </header>
@@ -288,7 +293,7 @@ footer b{color:#DCE5F8;font-weight:500}
       <tr><td><b>미국 · 캐나다</b></td><td><span class="pill psp">PSP (Stripe)</span></td><td>주별 넥서스 임계치($100k/주) 도달 전까지 세금 부담 거의 없음. 디지털 과세 주도 제한적</td></tr>
       <tr class="hl"><td><b>EU · 영국</b></td><td><span class="pill mor">MoR 강력 우위</span></td><td>첫 판매부터 VAT 의무 + 27개국 신고. 초기 볼륨에서 OSS 직접 등록은 배보다 배꼽</td></tr>
       <tr><td><b>일본 · 호주 · NZ</b></td><td><span class="pill psp">초기 PSP</span> → 임계치 초과 시 전환</td><td>일본 1천만 엔, 호주 A$75k 등 등록 임계치 존재 — 초기엔 PSP로 무방</td></tr>
-      <tr><td><b>중국 (본토)</b></td><td><span class="pill" style="background:#EDEFF5;color:#5B647A">별도 트랙</span></td><td>결제·유통 생태계가 완전히 달라 본 문서 범위에서 제외 — 시장 진출 분석과 함께 <b>별첨으로 추후 추가</b> 예정</td></tr><tr><td><b>동남아</b><br><small>인니·태국·필리핀·베트남</small></td><td><span class="pill psp">PSP</span> + <span class="pill agg">로컬 라우팅</span></td><td>K-팝 팬덤 핵심권이나 카드 보급률 낮음 — 월렛·편의점 결제가 승부처. 보유한 페이레터/Razer 라우팅 자산 재활용</td></tr>
+      <tr><td><b>중국 (본토)</b></td><td><span class="pill" style="background:#EDEFF5;color:#5B647A">별도 트랙</span></td><td>결제·유통 생태계가 완전히 달라 본 문서 범위에서 제외 — 상세 분석은 <a class="annex-link" href="littleprince_china_annex_v0_2.html">별첨: 중국 시장 진출 상세 (v0.2)</a> 참조</td></tr><tr><td><b>동남아</b><br><small>인니·태국·필리핀·베트남</small></td><td><span class="pill psp">PSP</span> + <span class="pill agg">로컬 라우팅</span></td><td>K-팝 팬덤 핵심권이나 카드 보급률 낮음 — 월렛·편의점 결제가 승부처. 보유한 페이레터/Razer 라우팅 자산 재활용</td></tr>
       <tr><td><b>중남미</b><br><small>브라질·멕시코</small></td><td><span class="pill agg">dLocal</span> 또는 <span class="pill mor">MoR</span></td><td>PIX/OXXO 없이는 전환율 반토막 + 디지털세 원천징수 복잡</td></tr>
       <tr><td><b>중동 (걸프)</b></td><td><span class="pill psp">PSP</span></td><td>카드 중심 시장 — Stripe/Checkout.com으로 충분</td></tr>
       <tr><td><b>아프리카</b></td><td>Phase 3 이후</td><td>초기 볼륨 대비 운영 비용 과다. 진입 시 뉴플레이 라우팅(케냐·가나 등 7개국) 재활용</td></tr>
@@ -418,7 +423,8 @@ footer b{color:#DCE5F8;font-weight:500}
 <!-- ══════════ 8. 결론 ══════════ -->
 <section id="s8">
   <div class="sec-head"><span class="sec-num">08</span><h2>결론</h2></div>
-  <p>1부의 4채널 하이브리드는 2027년 완성형 지향점이고, 실행은 2부의 경로를 따른다: <b>2026년 "국내 PG + Paddle" 2채널로 디지털 온리 런칭 → 2027년 굿즈 도입 시점에 Stripe 신설·디지털 이관·EU 직접 등록을 "빅 스위치" 한 번으로 묶어 전환 → 하반기 로컬 수단 개통으로 완성형 도달.</b> 계약 수·전환 횟수·일정 리스크 모두에서 최적 경로이며, 선불 크레딧(별) 지갑이 전 구간의 수수료 방어선이 된다. 올해의 국가별 디지털 매출 실측이 내년 굿즈 판매국 선정의 근거가 되는 것이 이 순서의 덤이다. 중국 시장은 결제·유통 생태계가 달라 별도 트랙으로 다루며, 진출 분석과 함께 별첨으로 추가한다.</p>
+  <p>1부의 4채널 하이브리드는 2027년 완성형 지향점이고, 실행은 2부의 경로를 따른다: <b>2026년 "국내 PG + Paddle" 2채널로 디지털 온리 런칭 → 2027년 굿즈 도입 시점에 Stripe 신설·디지털 이관·EU 직접 등록을 "빅 스위치" 한 번으로 묶어 전환 → 하반기 로컬 수단 개통으로 완성형 도달.</b> 계약 수·전환 횟수·일정 리스크 모두에서 최적 경로이며, 선불 크레딧(별) 지갑이 전 구간의 수수료 방어선이 된다. 올해의 국가별 디지털 매출 실측이 내년 굿즈 판매국 선정의 근거가 되는 것이 이 순서의 덤이다. 중국 시장은 결제·유통 생태계가 달라 별도 트랙으로 다루며, 상세는 <a class="annex-link" href="littleprince_china_annex_v0_2.html">별첨 문서</a>에서 다룬다.</p>
+  <div class="annex-band"><span class="ab-k">별첨</span><span><a class="annex-link" href="littleprince_china_annex_v0_2.html">중국 시장 진출 상세 v0.2</a> — 3레이어 진단 · 사업 모델 7종 · 미디어링크 게이트웨이 운영 구조 · 3단 로드맵 · 실사 체크리스트 · 리스크 매트릭스</span></div>
 </section>
 
 
@@ -487,7 +493,7 @@ footer b{color:#DCE5F8;font-weight:500}
 
 <footer>
   <div class="wrap">
-    <span><b>슈퍼스토리 어린왕자 결제 전략</b> · Story Tech Division</span>
+    <span><b>슈퍼스토리 어린왕자 결제 전략</b> · Story Tech Division · <a href="littleprince_china_annex_v0_2.html" style="color:#DCE5F8">별첨: 중국 시장</a></span>
     <span>2026. 7. 21 · 내부 의사결정용 · 수수료는 공표가 기준이며 계약 협상에 따라 변동</span>
   </div>
 </footer>
